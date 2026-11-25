@@ -42,6 +42,38 @@
   box-shadow: inset 0 0.3rem 0 0 var(--openent-primary);
 }
 
+/* Vacances scolaires et fermetures : fond hachuré (n'empêche ni de lire ni de créer un événement)
+   et libellé discret, distinct des pastilles d'événement. Ex. « Vacances de Noël ». */
+.agenda-day--holiday,
+.agenda-day.agenda-day--holiday {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    transparent 0 0.6rem,
+    var(--openent-gray-200) 0.6rem 0.75rem
+  );
+}
+
+.agenda-holiday-label {
+  display: block;
+  padding: 0 0.4rem;
+  border-inline-start: 0.3rem solid var(--openent-secondary, var(--openent-primary));
+  border-radius: var(--openent-border-radius);
+  background: var(--openent-gray-100);
+  color: var(--openent-gray-800);
+}
+
+span.agenda-holiday-label {
+  display: inline-block;
+}
+
+.agenda-holiday-label--public-holiday {
+  border-inline-start-color: var(--openent-warning, var(--openent-primary));
+}
+
+.agenda-holiday-label--closure {
+  border-inline-start-color: var(--openent-gray-600);
+}
+
 /* Pastille d'événement en vue Mois : une ligne, tronquée, colorée par l'agenda. */
 .agenda-chip {
   display: block;

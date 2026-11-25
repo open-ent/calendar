@@ -99,6 +99,7 @@ public class Calendar extends BaseServer {
         addController(new EventController(CALENDAR_EVENT_COLLECTION, eventService, serviceFactory, timelineHelper, storage, eb, config));
         addController(new PlatformController(PLATFORMS_COLLECTION, serviceFactory));
         addController(new ReminderController(REMINDERS_COLLECTION, serviceFactory, eb));
+        addController(new SchoolHolidaysController());
         addController(new BookingProposalController(BOOKING_PROPOSALS_COLLECTION, serviceFactory, eventService, timelineHelper, eb, config));
 
         // External Import Calendar services

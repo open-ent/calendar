@@ -8,6 +8,7 @@ import { CalendarEvent } from '../api';
 import { dateLocale, dayLabels, dayShort } from '../locale';
 import { defaultListRange, filterByDates, ListSort, ListSortKey, nextSort, sortEvents } from '../listView';
 import { EventRights } from '../rights';
+import { holidayLabel, holidaysInRange, holidaysOfDay, isMultiZone, SchoolHoliday, startsLabelOn } from '../schoolHolidays';
 import {
   daySpan,
   eventTooltip,
@@ -38,6 +39,8 @@ interface ViewProps extends ViewHandlers {
   /** Clic sur un créneau libre des vues Jour/Semaine : crée un événement à cette heure. */
   onCreateAt: (start: Date) => void;
   events: CalendarEvent[];
+  /** Vacances et fermetures des établissements de l'usager, en fond des vues (vide si masquées). */
+  holidays?: SchoolHoliday[];
 }
 
 const byStart = (a: CalendarEvent, b: CalendarEvent) =>
@@ -60,6 +63,27 @@ function useTooltip() {
   return (e: CalendarEvent) => eventTooltip(e, labels);
 }
 
+/**
+ * Bandeau des vacances d'une cellule des vues Mois et Quinzaine : la cellule est hachurée et
+ * le nom de la période s'écrit à son début (et chaque lundi). Ex. « Vacances de Noël ».
+ */
+function HolidayMarks({ holidays, day, firstDay, multiZone }: { holidays: SchoolHoliday[]; day: Date; firstDay: Date; multiZone: boolean }) {
+  const labelled = holidays.filter((h) => startsLabelOn(h, day, firstDay));
+  if (labelled.length === 0) return null;
+  return (
+    <>
+      {labelled.map((h) => (
+        <div key={`${h.description}-${h.startDate}-${h.zone}`} className={`agenda-holiday-label agenda-holiday-label--${h.kind} small text-truncate mb-2`} data-holiday={h.kind}>
+          {holidayLabel(h, multiZone)}
+        </div>
+      ))}
+    </>
+  );
+}
+
+const holidayTitle = (holidays: SchoolHoliday[], multiZone: boolean) =>
+  holidays.length ? holidays.map((h) => holidayLabel(h, multiZone)).join(' · ') : undefined;
+
 /** Écran vide commun aux vues — illustration du socle. */
 function NoEvents({ text }: { text: string }) {
   return (
@@ -70,21 +94,22 @@ function NoEvents({ text }: { text: string }) {
 }
 
 /** Vue Jour : grille horaire d'une colonne. */
-export function DayView({ cursor, events, colorOf, onOpen, onCreateAt }: ViewProps) {
+export function DayView({ cursor, events, holidays, colorOf, onOpen, onCreateAt }: ViewProps) {
   const tooltipOf = useTooltip();
   return (
-    <TimeGrid kind="day" days={[cursor]} events={eventsOfDay(events, cursor)} colorOf={colorOf} tooltipOf={tooltipOf} onOpen={onOpen} onCreateAt={onCreateAt} />
+    <TimeGrid kind="day" days={[cursor]} events={eventsOfDay(events, cursor)} holidays={holidays} colorOf={colorOf} tooltipOf={tooltipOf} onOpen={onOpen} onCreateAt={onCreateAt} />
   );
 }
 
 /** Vue Semaine : grille horaire, sept colonnes lundi → dimanche. */
-export function WeekView({ cursor, events, colorOf, onOpen, onCreateAt, days }: ViewProps & { days?: Date[] }) {
+export function WeekView({ cursor, events, holidays, colorOf, onOpen, onCreateAt, days }: ViewProps & { days?: Date[] }) {
   const tooltipOf = useTooltip();
   return (
     <TimeGrid
       kind="week"
       days={days ?? weekDays(startOfWeek(cursor))}
       events={events}
+      holidays={holidays}
       colorOf={colorOf}
       tooltipOf={tooltipOf}
       onOpen={onOpen}
@@ -100,11 +125,13 @@ export function WeekView({ cursor, events, colorOf, onOpen, onCreateAt, days }: 
  * cadrés sur un lundi au lieu du mois calendaire). La date de chaque cellule est au format
  * jour/mois (et non juste le quantième) car une quinzaine peut chevaucher deux mois.
  */
-export function FortnightView({ cursor, events, colorOf, onOpen, onShowDay }: ViewProps) {
+export function FortnightView({ cursor, events, holidays = [], colorOf, onOpen, onShowDay }: ViewProps) {
   const { t } = useTranslation(['calendar', 'common']);
   const today = new Date().toISOString();
   const maxChips = 3;
   const tooltipOf = useTooltip();
+  const days = fortnightDays(startOfWeek(cursor));
+  const multiZone = isMultiZone(holidays);
 
   return (
     <div className="agenda-grid">
@@ -113,16 +140,19 @@ export function FortnightView({ cursor, events, colorOf, onOpen, onShowDay }: Vi
           {label}
         </div>
       ))}
-      {fortnightDays(startOfWeek(cursor)).map((day) => {
+      {days.map((day) => {
         const dayEvents = eventsOfDay(events, day);
+        const dayHolidays = holidaysOfDay(holidays, day);
         return (
           <div
             key={day.toISOString()}
-            className={`agenda-day p-4 ${isSameDay(today, day) ? 'agenda-day--today' : ''}`}
+            className={`agenda-day p-4 ${isSameDay(today, day) ? 'agenda-day--today' : ''} ${dayHolidays.length ? 'agenda-day--holiday' : ''}`}
+            title={holidayTitle(dayHolidays, multiZone)}
           >
             <div className="small text-end">
               {day.toLocaleDateString(dateLocale(), { day: '2-digit', month: '2-digit' })}
             </div>
+            <HolidayMarks holidays={dayHolidays} day={day} firstDay={days[0]} multiZone={multiZone} />
             {dayEvents.slice(0, maxChips).map((e) => {
               const span = daySpan(e.startMoment, e.endMoment, day);
               return (
@@ -162,11 +192,13 @@ export function FortnightView({ cursor, events, colorOf, onOpen, onShowDay }: Vi
 }
 
 /** Vue Mois : grille 6 × 7, les événements en pastilles cliquables. */
-export function MonthView({ cursor, events, colorOf, onOpen, onShowDay }: ViewProps) {
+export function MonthView({ cursor, events, holidays = [], colorOf, onOpen, onShowDay }: ViewProps) {
   const { t } = useTranslation(['calendar', 'common']);
   const today = new Date().toISOString();
   const maxChips = 3;
   const tooltipOf = useTooltip();
+  const days = monthGrid(cursor);
+  const multiZone = isMultiZone(holidays);
 
   return (
     <div className="agenda-grid">
@@ -175,9 +207,10 @@ export function MonthView({ cursor, events, colorOf, onOpen, onShowDay }: ViewPr
           {label}
         </div>
       ))}
-      {monthGrid(cursor).map((day) => {
+      {days.map((day) => {
         const inMonth = isSameMonth(day, cursor);
         const dayEvents = eventsOfDay(events, day);
+        const dayHolidays = holidaysOfDay(holidays, day);
         return (
           <div
             key={day.toISOString()}
@@ -185,11 +218,14 @@ export function MonthView({ cursor, events, colorOf, onOpen, onShowDay }: ViewPr
               'agenda-day p-4',
               inMonth ? '' : 'agenda-day--outside',
               isSameDay(today, day) ? 'agenda-day--today' : '',
+              dayHolidays.length ? 'agenda-day--holiday' : '',
             ]
               .filter(Boolean)
               .join(' ')}
+            title={holidayTitle(dayHolidays, multiZone)}
           >
             <div className={`small text-end ${inMonth ? '' : 'text-gray-600'}`}>{day.getDate()}</div>
+            <HolidayMarks holidays={dayHolidays} day={day} firstDay={days[0]} multiZone={multiZone} />
             {dayEvents.slice(0, maxChips).map((e) => {
               const span = daySpan(e.startMoment, e.endMoment, day);
               return (
@@ -238,7 +274,7 @@ interface ListProps extends ViewProps {
  * Vue Liste : tableau triable (agenda, titre, début, fin), filtre par dates (aujourd'hui → +2 mois
  * par défaut) et sélection multiple pour modifier / partager / supprimer, comme côté AngularJS.
  */
-export function ListView({ events, colorOf, rightsOf, calendarTitleOf, onOpen, onShare, onDelete, onDeleteMany }: ListProps) {
+export function ListView({ events, holidays = [], colorOf, rightsOf, calendarTitleOf, onOpen, onShare, onDelete, onDeleteMany }: ListProps) {
   const { t } = useTranslation(['calendar', 'common']);
   const [range, setRange] = useState(() => defaultListRange());
   const [sort, setSort] = useState<ListSort>({ key: 'startMoment', reverse: false });
@@ -250,6 +286,9 @@ export function ListView({ events, colorOf, rightsOf, calendarTitleOf, onOpen, o
   );
   // Cases proposées seulement quand on peut agir sur l'événement (parité `hasManageRightOrIsEventOwner`).
   const selectable = rows.filter((e) => rightsOf(e).edit);
+  const periodHolidays = useMemo(() => holidaysInRange(holidays, range.from, range.to), [holidays, range]);
+  const multiZone = isMultiZone(periodHolidays);
+  const shortDate = (iso: string) => new Date(`${iso.slice(0, 10)}T12:00:00`).toLocaleDateString(dateLocale(), { day: '2-digit', month: '2-digit' });
   const chosen = rows.filter((e) => selected.has(e._id));
   const allChecked = selectable.length > 0 && selectable.every((e) => selected.has(e._id));
 
@@ -288,6 +327,20 @@ export function ListView({ events, colorOf, rightsOf, calendarTitleOf, onOpen, o
           <input type="date" className="form-control" value={range.to} onChange={(e) => setRange({ ...range, to: e.target.value })} />
         </label>
       </div>
+
+      {periodHolidays.length > 0 && (
+        <div className="d-flex flex-wrap align-items-center gap-8" data-calendar-list-holidays>
+          <span className="small fw-bold">{t('calendar.holidays.period', { defaultValue: 'Sur la période :' })}</span>
+          {periodHolidays.map((h) => (
+            <span key={`${h.description}-${h.startDate}-${h.zone}`} className={`agenda-holiday-label agenda-holiday-label--${h.kind} small`} data-holiday={h.kind}>
+              {holidayLabel(h, multiZone)} ·{' '}
+              {h.startDate.slice(0, 10) === h.endDate.slice(0, 10)
+                ? shortDate(h.startDate)
+                : `${shortDate(h.startDate)} → ${shortDate(h.endDate)}`}
+            </span>
+          ))}
+        </div>
+      )}
 
       {chosen.length > 0 && (
         <div className="d-flex flex-wrap gap-8" data-calendar-list-actions>

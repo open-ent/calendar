@@ -1,3 +1,4 @@
+import type { SchoolHoliday } from './schoolHolidays';
 import { Occurrence, Recurrence } from './recurrence';
 
 // Client REST du module Calendar (agenda) — cookies de session ENT, même origine.
@@ -517,6 +518,42 @@ export const savePreference = async (preference: CalendarPreference): Promise<vo
   });
 };
 
+// ── Vacances scolaires ───────────────────────────────────────────────────────
+/**
+ * Vacances, jours fériés et fermetures des établissements de l'usager entre deux jours
+ * `YYYY-MM-DD`, d'après la zone de chacun (données de l'EDT). Liste vide sans EDT.
+ */
+export const getSchoolHolidays = async (start: string, end: string): Promise<SchoolHoliday[]> => {
+  const res = await fetch(`/calendar/holidays?start=${start}&end=${end}`, base);
+  if (!res.ok) return [];
+  return ((await res.json()) as SchoolHoliday[] | null) ?? [];
+};
+
+/**
+ * Afficher ou non les vacances en fond de l'agenda. Clé distincte de `calendar`, que l'IHM
+ * AngularJS réécrit entièrement. Absente = affichées.
+ */
+export const getHolidaysPreference = async (): Promise<boolean> => {
+  const res = await fetch('/userbook/preference/calendarHolidays', base);
+  if (!res.ok) return true;
+  const body = (await res.json()) as { preference?: string } | null;
+  if (!body?.preference) return true;
+  try {
+    return (JSON.parse(body.preference) as { show?: boolean })?.show !== false;
+  } catch {
+    return true;
+  }
+};
+
+export const saveHolidaysPreference = async (show: boolean): Promise<void> => {
+  await fetch('/userbook/preference/calendarHolidays', {
+    ...base,
+    method: 'PUT',
+    headers: mutHeaders(),
+    body: JSON.stringify({ show }),
+  });
+};
+
 // ── Choix d'IHM (bascule AngularJS → React) ──────────────────────────────────
 /**
  * Préférence portant le choix d'interface et l'état des bandeaux qui le proposent.
@@ -799,6 +836,9 @@ export const updateBookingRights = async (calendarId: string, userIds: string[])
 };
 
 export const api = {
+  getSchoolHolidays,
+  getHolidaysPreference,
+  saveHolidaysPreference,
   addExternalCalendar,
   syncExternalCalendar,
   isExternalSyncing,

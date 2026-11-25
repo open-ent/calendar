@@ -1,6 +1,6 @@
 import { AppHeader, Breadcrumb, Button, useEdificeClient, useHasWorkflow } from '@open-ent/react';
 import { IconPlus } from '@open-ent/react/icons';
-import { useMutation, useQueries, useQuery, useQueryClient } from '@tanstack/react-query';
+import { keepPreviousData, useMutation, useQueries, useQuery, useQueryClient } from '@tanstack/react-query';
 import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useParams } from 'react-router-dom';
@@ -21,6 +21,7 @@ import {
   eventRights,
   WORKFLOW,
 } from '../rights';
+import { holidaysWindow } from '../schoolHolidays';
 import { AgendaView, calendarColor, periodLabel, shiftCursor } from '../utils';
 import { CalendarDialog } from './CalendarDialog';
 import { DeleteEventModal } from './DeleteEventModal';
@@ -175,6 +176,28 @@ export function Agenda() {
 
   const [view, setView] = useState<AgendaView>('week');
   const [cursor, setCursor] = useState(() => new Date());
+
+  // Vacances scolaires et jours fériés des établissements de l'usager (zone de chacun), en fond
+  // des vues. Masquables depuis la barre latérale ; le choix suit l'usager (préférence).
+  const holidaysPreference = useQuery({
+    queryKey: ['calendar', 'holidaysPreference'],
+    queryFn: api.getHolidaysPreference,
+    staleTime: Infinity,
+  });
+  const showHolidays = holidaysPreference.data ?? true;
+  const holidaysRange = useMemo(() => holidaysWindow(cursor, view), [cursor, view]);
+  const holidaysQuery = useQuery({
+    queryKey: ['calendar', 'holidays', holidaysRange.start, holidaysRange.end],
+    queryFn: () => api.getSchoolHolidays(holidaysRange.start, holidaysRange.end),
+    enabled: showHolidays,
+    staleTime: 10 * 60 * 1000,
+    placeholderData: keepPreviousData,
+  });
+  const holidays = useMemo(() => (showHolidays ? holidaysQuery.data ?? [] : []), [showHolidays, holidaysQuery.data]);
+  const toggleHolidays = () => {
+    qc.setQueryData(['calendar', 'holidaysPreference'], !showHolidays);
+    void api.saveHolidaysPreference(!showHolidays);
+  };
 
   const [eventDialog, setEventDialog] = useState<EventDialogState>(null);
   const [eventDetails, setEventDetails] = useState<CalendarEvent | null>(null);
@@ -346,6 +369,7 @@ export function Agenda() {
   const viewProps = {
     cursor,
     events,
+    holidays,
     colorOf,
     rightsOf: rightsOfEvent,
     onOpen: openEvent,
@@ -449,6 +473,11 @@ export function Agenda() {
           rightsOf={rightsOfCalendar}
           canCreateCalendar={canCreateCalendar}
           myOwnerId={myUserId}
+          holidaysToggle={{
+            show: showHolidays,
+            available: (holidaysQuery.data?.length ?? 0) > 0 || !showHolidays,
+            onToggle: toggleHolidays,
+          }}
           externalForm={{
             isOpen: addingExternal,
             title: externalTitle,

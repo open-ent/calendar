@@ -410,5 +410,8 @@
   "calendar.addto.button": "Add to my calendar",
   "calendar.addto.help": "Add this event to your personal calendar so you don't forget it.",
   "calendar.addto.ics": "Other calendar: download the .ics file",
-  "calendar.addto.recurrent": "Only this occurrence is added, not the whole series."
+  "calendar.addto.recurrent": "Only this occurrence is added, not the whole series.",
+  "calendar.holidays.title": "School holidays",
+  "calendar.holidays.show": "Show my school's holidays and public holidays",
+  "calendar.holidays.period": "During this period:"
 }

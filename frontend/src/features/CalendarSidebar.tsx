@@ -143,6 +143,11 @@ export interface CalendarSidebarProps {
   canCreateCalendar: boolean;
   /** Identifiant de l'usager, pour ne pas répéter son nom sur ses propres agendas. */
   myOwnerId: string;
+  /**
+   * Afficher ou masquer les vacances scolaires en fond de l'agenda. `available` est faux quand
+   * l'usager n'a aucun établissement dont l'EDT fournit les vacances : la case est alors omise.
+   */
+  holidaysToggle?: { show: boolean; available: boolean; onToggle: () => void };
   /** Formulaire d'ajout d'un agenda externe (flux ICS). */
   externalForm: {
     isOpen: boolean;
@@ -185,6 +190,7 @@ export function CalendarSidebar({
   rightsOf,
   canCreateCalendar,
   myOwnerId,
+  holidaysToggle,
   externalForm,
 }: CalendarSidebarProps) {
   const { t } = useTranslation(['calendar', 'common']);
@@ -467,6 +473,15 @@ export function CalendarSidebar({
           </form>
         )}
       </SidebarSection>
+
+      {holidaysToggle?.available && (
+        <SidebarSection title={t('calendar.holidays.title', { defaultValue: 'Vacances scolaires' })}>
+          <label className="d-flex align-items-center gap-8 small" data-calendar-holidays-toggle>
+            <input type="checkbox" className="form-check-input m-0" checked={holidaysToggle.show} onChange={holidaysToggle.onToggle} />
+            {t('calendar.holidays.show', { defaultValue: 'Afficher les vacances et jours fériés de mon établissement' })}
+          </label>
+        </SidebarSection>
+      )}
     </aside>
   );
 }

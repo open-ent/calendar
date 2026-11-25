@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 
 import { CalendarEvent } from '../api';
 import { dateLocale } from '../locale';
+import { holidayLabel, holidaysOfDay, isMultiZone, SchoolHoliday, startsLabelOn } from '../schoolHolidays';
 import { allDayEvents, daySegments, slotStart, visibleHours } from '../timeGrid';
 import { isoTime, isSameDay, toDateOnly } from '../utils';
 
@@ -11,6 +12,8 @@ const HOUR_PX = 48;
 export interface TimeGridProps {
   days: Date[];
   events: CalendarEvent[];
+  /** Vacances et fermetures : colonnes hachurées et bandeau nommé sous les en-têtes. */
+  holidays?: SchoolHoliday[];
   colorOf: (event: CalendarEvent) => string;
   tooltipOf: (event: CalendarEvent) => string;
   onOpen: (event: CalendarEvent) => void;
@@ -25,14 +28,16 @@ export interface TimeGridProps {
  * événements positionnés à l'heure, chevauchements côte à côte, bandeau « journée entière »,
  * clic sur un créneau libre pour créer.
  */
-export function TimeGrid({ days, events, colorOf, tooltipOf, onOpen, onCreateAt, kind }: TimeGridProps) {
+export function TimeGrid({ days, events, holidays = [], colorOf, tooltipOf, onOpen, onCreateAt, kind }: TimeGridProps) {
   const { t } = useTranslation(['calendar', 'common']);
   const today = new Date().toISOString();
 
   const perDay = useMemo(
-    () => days.map((d) => ({ day: d, segments: daySegments(events, d), allDay: allDayEvents(events, d) })),
-    [days, events],
+    () => days.map((d) => ({ day: d, segments: daySegments(events, d), allDay: allDayEvents(events, d), holidays: holidaysOfDay(holidays, d) })),
+    [days, events, holidays],
   );
+  const hasHolidays = perDay.some((p) => p.holidays.length > 0);
+  const multiZone = isMultiZone(holidays);
   const { from, to } = useMemo(() => visibleHours(perDay.flatMap((p) => p.segments)), [perDay]);
   const hours = Array.from({ length: to - from }, (_, i) => from + i);
   const hasAllDay = perDay.some((p) => p.allDay.length > 0);
@@ -60,6 +65,28 @@ export function TimeGrid({ days, events, colorOf, tooltipOf, onOpen, onCreateAt,
           </div>
         ))}
       </div>
+
+      {hasHolidays && (
+        <div className="d-grid" style={{ gridTemplateColumns: colsTemplate, minWidth: 40 + days.length * 90 }} data-calendar-holidays>
+          <div />
+          {perDay.map(({ day, holidays: dayHolidays }) => (
+            <div
+              key={day.toISOString()}
+              className={`p-2 border-start ${dayHolidays.length ? 'agenda-day--holiday' : ''}`}
+              style={{ minWidth: 0 }}
+              title={dayHolidays.map((h) => holidayLabel(h, multiZone)).join(' · ') || undefined}
+            >
+              {dayHolidays
+                .filter((h) => startsLabelOn(h, day, days[0]))
+                .map((h) => (
+                  <div key={`${h.description}-${h.startDate}-${h.zone}`} className={`agenda-holiday-label agenda-holiday-label--${h.kind} small text-truncate`} data-holiday={h.kind}>
+                    {holidayLabel(h, multiZone)}
+                  </div>
+                ))}
+            </div>
+          ))}
+        </div>
+      )}
 
       {hasAllDay && (
         <div className="d-grid" style={{ gridTemplateColumns: colsTemplate, minWidth: 40 + days.length * 90 }}>
@@ -91,10 +118,10 @@ export function TimeGrid({ days, events, colorOf, tooltipOf, onOpen, onCreateAt,
             </div>
           ))}
         </div>
-        {perDay.map(({ day, segments }) => (
+        {perDay.map(({ day, segments, holidays: dayHolidays }) => (
           <div
             key={day.toISOString()}
-            className="position-relative border-start"
+            className={`position-relative border-start ${dayHolidays.length ? 'agenda-day--holiday' : ''}`}
             style={{ height: hours.length * HOUR_PX, minWidth: 0 }}
             data-day-column={toDateOnly(day)}
             onClick={(ev) => {

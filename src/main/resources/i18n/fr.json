@@ -409,5 +409,8 @@
   "calendar.addto.button": "Ajouter à mon agenda",
   "calendar.addto.help": "Ajoutez cet événement à votre agenda personnel pour ne pas l'oublier.",
   "calendar.addto.ics": "Autre agenda : télécharger le fichier .ics",
-  "calendar.addto.recurrent": "Seule cette occurrence est ajoutée, pas toute la série."
+  "calendar.addto.recurrent": "Seule cette occurrence est ajoutée, pas toute la série.",
+  "calendar.holidays.title": "Vacances scolaires",
+  "calendar.holidays.show": "Afficher les vacances et jours fériés de mon établissement",
+  "calendar.holidays.period": "Sur la période :"
 }
