@@ -6,6 +6,8 @@ import { useTranslation } from 'react-i18next';
 import { useParams } from 'react-router-dom';
 
 import { api, Calendar, CalendarEvent } from '../api';
+import { isZimbraEnabled } from '../config';
+import { buildExternalPayload, ExternalSource } from '../externalSource';
 import { formatDuration, runExternalSync } from '../externalSync';
 import { ConfirmModal } from '../components/ConfirmModal';
 import { RecurrenceScope, RecurrenceScopeModal } from '../components/RecurrenceScopeModal';
@@ -215,18 +217,18 @@ export function Agenda() {
   const [addingExternal, setAddingExternal] = useState(false);
   const [externalTitle, setExternalTitle] = useState('');
   const [externalUrl, setExternalUrl] = useState('');
+  const [externalSource, setExternalSource] = useState<ExternalSource>('url');
   const [externalColor, setExternalColor] = useState(EXTERNAL_CALENDAR_COLOR);
   const externalMut = useMutation({
     mutationFn: () =>
-      api.addExternalCalendar({
-        title: externalTitle.trim(),
-        color: externalColor,
-        icsLink: externalUrl.trim(),
-      }),
+      api.addExternalCalendar(
+        buildExternalPayload({ title: externalTitle, color: externalColor, source: externalSource, url: externalUrl }),
+      ),
     onSuccess: () => {
       setAddingExternal(false);
       setExternalTitle('');
       setExternalUrl('');
+      setExternalSource('url');
       setExternalColor(EXTERNAL_CALENDAR_COLOR);
       qc.invalidateQueries({ queryKey: ['calendar'] });
     },
@@ -485,6 +487,9 @@ export function Agenda() {
             isError: externalMut.isError,
             canAdd: canAddExternal,
             color: externalColor,
+            source: externalSource,
+            zimbraAvailable: isZimbraEnabled(),
+            onSourceChange: setExternalSource,
             onColorChange: setExternalColor,
             onOpenChange: setAddingExternal,
             onTitleChange: setExternalTitle,
@@ -493,13 +498,14 @@ export function Agenda() {
           }}
         />
 
-        <div className="flex-fill py-16 ps-lg-16 d-flex flex-column overflow-hidden">
+        <div className="agenda-print-area flex-fill py-16 ps-lg-16 d-flex flex-column overflow-hidden">
           <AgendaToolbar
             view={view}
             periodLabel={periodLabel(cursor, view)}
             onViewChange={setView}
             onShift={(direction) => setCursor(shiftCursor(cursor, view, direction))}
             onToday={() => setCursor(new Date())}
+            onPrint={() => window.print()}
           />
 
           {deepLinkMissing && (

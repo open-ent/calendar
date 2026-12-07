@@ -20,6 +20,7 @@ import {
 } from '@open-ent/react/icons';
 import { CSSProperties, FormEvent, ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
+import { ExternalSource, ZIMBRA_PLATFORM, isExternalDraftComplete } from '../externalSource';
 
 import { Calendar } from '../api';
 import { dateLocale } from '../locale';
@@ -154,6 +155,11 @@ export interface CalendarSidebarProps {
     title: string;
     url: string;
     color: string;
+    /** Source choisie : flux ICS ou agenda Zimbra de l'usager. */
+    source: ExternalSource;
+    /** Zimbra est-il proposé (réglage de la plateforme) ? Sinon seul le flux ICS l'est. */
+    zimbraAvailable: boolean;
+    onSourceChange: (source: ExternalSource) => void;
     isPending: boolean;
     isError: boolean;
     /** Droit d'ajouter un flux externe (même droit de workflow que créer un agenda). */
@@ -273,9 +279,16 @@ export function CalendarSidebar({
     return `${t('calendar.last.update', { defaultValue: 'Dernière mise à jour' })} : ${d.toLocaleString(dateLocale(), { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' })}`;
   };
 
+  const externalDraft = {
+    title: externalForm.title,
+    color: externalForm.color,
+    source: externalForm.source,
+    url: externalForm.url,
+  };
+
   const submitExternal = (e: FormEvent) => {
     e.preventDefault();
-    if (externalForm.title.trim() && externalForm.url.trim()) externalForm.onSubmit();
+    if (isExternalDraftComplete(externalDraft)) externalForm.onSubmit();
   };
 
   return (
@@ -424,15 +437,44 @@ export function CalendarSidebar({
                 onChange={(e) => externalForm.onTitleChange(e.target.value)}
               />
             </FormControl>
-            <FormControl id="external-url">
-              <Label>{t('calendar.external.url', { defaultValue: 'URL du flux ICS' })}</Label>
-              <Input
-                type="url"
-                size="sm"
-                value={externalForm.url}
-                onChange={(e) => externalForm.onUrlChange(e.target.value)}
-              />
-            </FormControl>
+            {externalForm.zimbraAvailable && (
+              <fieldset className="d-flex flex-column gap-4 m-0 p-0 border-0" data-external-source>
+                <legend className="small fw-bold mb-4">
+                  {t('calendar.addition.choice', { defaultValue: "Origine de l'agenda" })}
+                </legend>
+                <label className="d-flex align-items-center gap-8 small">
+                  <input
+                    type="radio"
+                    name="external-source"
+                    className="form-check-input m-0"
+                    checked={externalForm.source === 'url'}
+                    onChange={() => externalForm.onSourceChange('url')}
+                  />
+                  {t('calendar.external.from.url', { defaultValue: 'Un calendrier à partir d’une URL' })}
+                </label>
+                <label className="d-flex align-items-center gap-8 small">
+                  <input
+                    type="radio"
+                    name="external-source"
+                    className="form-check-input m-0"
+                    checked={externalForm.source === 'zimbra'}
+                    onChange={() => externalForm.onSourceChange('zimbra')}
+                  />
+                  {t('calendar.your.calendar', { defaultValue: 'Votre calendrier {0}' }).replace('{0}', ZIMBRA_PLATFORM)}
+                </label>
+              </fieldset>
+            )}
+            {externalForm.source === 'url' && (
+              <FormControl id="external-url">
+                <Label>{t('calendar.external.url', { defaultValue: 'URL du flux ICS' })}</Label>
+                <Input
+                  type="url"
+                  size="sm"
+                  value={externalForm.url}
+                  onChange={(e) => externalForm.onUrlChange(e.target.value)}
+                />
+              </FormControl>
+            )}
             <FormControl id="external-color">
               <Label>{t('calendar.color', { defaultValue: "Couleur de l'agenda" })}</Label>
               <input
@@ -456,7 +498,7 @@ export function CalendarSidebar({
                 variant="filled"
                 size="sm"
                 isLoading={externalForm.isPending}
-                disabled={!externalForm.title.trim() || !externalForm.url.trim()}
+                disabled={!isExternalDraftComplete(externalDraft)}
               >
                 {t('calendar.add', { defaultValue: "Ajouter l'agenda" })}
               </Button>

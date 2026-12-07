@@ -261,8 +261,16 @@ export const createCalendar = async (data: NewCalendar): Promise<Calendar> => {
   );
 };
 
-/** Ajoute un agenda externe (flux ICS) — l'URL doit correspondre à une plateforme autorisée. */
-export const addExternalCalendar = async (data: { title: string; color: string; icsLink: string }): Promise<void> => {
+/**
+ * Ajoute un agenda externe : un flux ICS (l'URL doit correspondre à une plateforme autorisée) OU l'agenda
+ * Zimbra de l'usager (`platform`). Le serveur refuse un corps portant les deux ou aucun.
+ */
+export const addExternalCalendar = async (data: {
+  title: string;
+  color: string;
+  icsLink?: string;
+  platform?: string;
+}): Promise<void> => {
   const res = await fetch('/calendar/url', {
     ...base,
     method: 'POST',

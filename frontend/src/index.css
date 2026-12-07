@@ -217,3 +217,40 @@ span.agenda-holiday-label {
   text-decoration: underline;
   cursor: pointer;
 }
+
+/* Impression / PDF : seule la zone de l'agenda (période affichée et ses événements) est imprimée, en paysage.
+   Le reste de la page — bandeau de l'ENT, barre latérale, commandes — est masqué. Exemple : « Imprimer / PDF »
+   sur la semaine du 7 au 13 décembre donne une page contenant uniquement cette semaine. */
+@media print {
+  @page {
+    size: A4 landscape;
+    margin: 10mm;
+  }
+
+  body * {
+    visibility: hidden;
+  }
+
+  .agenda-print-area,
+  .agenda-print-area * {
+    visibility: visible;
+  }
+
+  .agenda-print-area {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    padding: 0 !important;
+    overflow: visible !important;
+  }
+
+  .agenda-print-area .agenda-no-print {
+    display: none !important;
+  }
+
+  .agenda-grid,
+  .agenda-grid > * {
+    break-inside: avoid;
+  }
+}
