@@ -67,8 +67,8 @@ importers:
         specifier: 6.9.96
         version: 6.9.96
       '@types/angular':
-        specifier: 1.8.9
-        version: 1.8.9
+        specifier: 1.8.10
+        version: 1.8.10
       '@types/jest':
         specifier: 27.5.2
         version: 27.5.2
@@ -704,8 +704,8 @@ packages:
     resolution: {integrity: sha512-RbzJvlNzmRq5c3O09UipeuXno4tA1FE6ikOjxZK0tuxVv3412l64l5t1W5pj4+rJq9vpkm/kwiR07aZXnsKPxw==}
     engines: {node: '>= 6'}
 
-  '@types/angular@1.8.9':
-    resolution: {integrity: sha512-Z0HukqZkx0fotsV3QO00yqU9NzcQI+tMcrum+8MvfB4ePqCawZctF/gz6QiuII+T1ax+LitNoPx/eICTgnF4sg==}
+  '@types/angular@1.8.10':
+    resolution: {integrity: sha512-WgamYrMZdTvogF7QgJcxbnc5Z3+Nm2x2qDwKhOragkbGfqtxQ0CsW4VhPg4sXIEFVE+S6Y1OMHcPG3+9lzsWmw==}
 
   '@types/babel__core@7.20.5':
     resolution: {integrity: sha512-qoQprZvz5wQFJwMDqeseRXWv3rqMvhgpbXFfVyWhbx9X47POIA6i/+dXefEmZKoAgOaTdaIgNSMqMIU61yRyzA==}
@@ -1697,8 +1697,8 @@ packages:
     resolution: {integrity: sha512-ZaAux1rigq1e2nQrztHn4h2ugvpzZxs64qneNah+8Mh/K0CRqJFJc+UoXnUsq+1yX+DmQFPPdVqboKAJ89e0Iw==}
     engines: {node: '>=4.3.0 <5.0.0 || >=5.10'}
 
-  entcore-generic-icons@https://codeload.github.com/edificeio/generic-icons/tar.gz/960f4af943706812f9ebae81a39b7f521bb2fc3b:
-    resolution: {tarball: https://codeload.github.com/edificeio/generic-icons/tar.gz/960f4af943706812f9ebae81a39b7f521bb2fc3b}
+  entcore-generic-icons@https://codeload.github.com/edificeio/generic-icons/tar.gz/2abd5acd02bf54bbbaccf2c84bf9671c0132e60a:
+    resolution: {tarball: https://codeload.github.com/edificeio/generic-icons/tar.gz/2abd5acd02bf54bbbaccf2c84bf9671c0132e60a}
     version: 1.5.1
 
   entcore-toolkit@1.0.1:
@@ -5266,7 +5266,7 @@ snapshots:
 
   '@tootallnate/once@1.1.2': {}
 
-  '@types/angular@1.8.9': {}
+  '@types/angular@1.8.10': {}
 
   '@types/babel__core@7.20.5':
     dependencies:
@@ -6490,7 +6490,7 @@ snapshots:
       object-assign: 4.1.1
       tapable: 0.2.9
 
-  entcore-generic-icons@https://codeload.github.com/edificeio/generic-icons/tar.gz/960f4af943706812f9ebae81a39b7f521bb2fc3b: {}
+  entcore-generic-icons@https://codeload.github.com/edificeio/generic-icons/tar.gz/2abd5acd02bf54bbbaccf2c84bf9671c0132e60a: {}
 
   entcore-toolkit@1.0.1(axios@0.35.0)(core-js@2.6.12)(lodash@4.18.1)(typescript@2.4.1):
     dependencies:
@@ -8707,7 +8707,7 @@ snapshots:
 
   ode-csslib@4.2.3:
     dependencies:
-      entcore-generic-icons: https://codeload.github.com/edificeio/generic-icons/tar.gz/960f4af943706812f9ebae81a39b7f521bb2fc3b
+      entcore-generic-icons: https://codeload.github.com/edificeio/generic-icons/tar.gz/2abd5acd02bf54bbbaccf2c84bf9671c0132e60a
 
   once@1.4.0:
     dependencies:
