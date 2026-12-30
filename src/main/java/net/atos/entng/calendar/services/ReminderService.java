@@ -48,6 +48,14 @@ public interface ReminderService {
     Future<Void> delete(String eventId, String id);
 
     /**
+     * Supprime un rappel de l'usager ; celui d'une autre personne n'est pas touché.
+     * @param eventId événement du rappel
+     * @param id rappel à supprimer
+     * @param user propriétaire attendu
+     */
+    Future<Void> deleteOwn(String eventId, String id, UserInfos user);
+
+    /**
      * Get reminders by event id
      * @param eventId The reminder's event id
      * @return {@link Future<List<String>>} Future response

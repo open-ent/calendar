@@ -14,7 +14,7 @@ import net.atos.entng.calendar.core.constants.Actions;
 import net.atos.entng.calendar.core.constants.Field;
 import net.atos.entng.calendar.helpers.ReminderHelper;
 import net.atos.entng.calendar.models.reminders.ReminderFrontEndModel;
-import net.atos.entng.calendar.security.ViewRight;
+import net.atos.entng.calendar.security.ReminderRight;
 import net.atos.entng.calendar.services.ReminderService;
 import net.atos.entng.calendar.services.ServiceFactory;
 import net.atos.entng.calendar.services.impl.PlatformServiceImpl;
@@ -38,7 +38,8 @@ public class ReminderController extends MongoDbControllerHelper {
 
     @Post("/event/:eventId/reminder")
     @ApiDoc("Add a reminder")
-    @ResourceFilter(ViewRight.class)
+    @ResourceFilter(ReminderRight.class)
+    @SecuredAction(value = "", type = ActionType.RESOURCE)
     @Trace(Actions.CREATE_REMINDER)
     public void createReminder(HttpServerRequest request) {
         final String eventId =  request.params().get(Field.EVENTID);
@@ -57,7 +58,8 @@ public class ReminderController extends MongoDbControllerHelper {
 
     @Put("/event/:eventId/reminder/:reminderId")
     @ApiDoc("Update a reminder by id")
-    @ResourceFilter(ViewRight.class)
+    @ResourceFilter(ReminderRight.class)
+    @SecuredAction(value = "", type = ActionType.RESOURCE)
     @Trace(Actions.UPDATE_REMINDER)
     public void updateReminder(HttpServerRequest request) {
         final String eventId =  request.params().get(Field.EVENTID);
@@ -77,17 +79,15 @@ public class ReminderController extends MongoDbControllerHelper {
 
     @Delete("/event/:eventId/reminder/:reminderId")
     @ApiDoc("Delete a reminder by id")
-    @ResourceFilter(ViewRight.class)
+    @ResourceFilter(ReminderRight.class)
+    @SecuredAction(value = "", type = ActionType.RESOURCE)
     @Trace(Actions.DELETE_REMINDER)
     public void deleteReminder(HttpServerRequest request) {
         final String eventId =  request.params().get(Field.EVENTID);
         final String id = request.params().get(Field.REMINDERID);
-        reminderHelper.remindersEventFormActions(Actions.DELETE_REMINDER, eventId, id)
-                .onSuccess(res -> {
-                    Renders.ok(request);
-                })
-                .onFailure(err -> {
-                    renderError(request);
-                });
+        UserUtils.getAuthenticatedUserInfos(eb, request).onSuccess(user ->
+            reminderService.deleteOwn(eventId, id, user)
+                    .onSuccess(res -> Renders.ok(request))
+                    .onFailure(err -> renderError(request)));
     }
 }

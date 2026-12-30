@@ -34,6 +34,7 @@ import static org.entcore.common.mongodb.MongoDbResult.validResultsHandler;
 public class ReminderServiceImpl implements ReminderService {
     private final MongoDb mongo;
     private final String collection;
+    private static final String OWNER_ID = Field.OWNER + "." + Field.USERID;
     protected static final Logger log = LoggerFactory.getLogger(ReminderServiceImpl.class);
 
     public ReminderServiceImpl(String collection, MongoDb mongo) {
@@ -156,7 +157,9 @@ public class ReminderServiceImpl implements ReminderService {
     public Future<Void> update(String eventId, String id, JsonObject body) {
         Promise<Void> promise = Promise.promise();
 
-        final Bson query = eq(Field._ID, id);
+        // Le propriétaire est posé par le serveur : le rappel d'une autre personne n'est donc jamais modifié.
+        final Bson query = and(eq(Field._ID, id), eq(Field.EVENTID_CAMEL, eventId), eq(OWNER_ID,
+                body.getJsonObject(Field.OWNER, new JsonObject()).getString(Field.USERID, "")));
 
         MongoUpdateBuilder modifier = new MongoUpdateBuilder();
         for (String attribute : body.fieldNames()) {
@@ -179,9 +182,16 @@ public class ReminderServiceImpl implements ReminderService {
 
     @Override
     public Future<Void> delete(String eventId, String id) {
-        Promise<Void> promise = Promise.promise();
+        return delete(and(eq(Field._ID, id), eq(Field.EVENTID_CAMEL, eventId)));
+    }
 
-        final Bson query = and(eq(Field._ID, id), eq(Field.EVENTID_CAMEL, eventId));
+    @Override
+    public Future<Void> deleteOwn(String eventId, String id, UserInfos user) {
+        return delete(and(eq(Field._ID, id), eq(Field.EVENTID_CAMEL, eventId), eq(OWNER_ID, user.getUserId())));
+    }
+
+    private Future<Void> delete(Bson query) {
+        Promise<Void> promise = Promise.promise();
 
         mongo.delete(this.collection, MongoQueryBuilder.build(query), validResultHandler(event -> {
             if(event.isLeft()){

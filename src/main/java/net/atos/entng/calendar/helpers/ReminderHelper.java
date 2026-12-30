@@ -166,9 +166,8 @@ public class ReminderHelper {
     public Future<JsonObject> getFormattedReminder(JsonObject reminder, String eventId, UserInfos user) {
         Promise<JsonObject> promise = Promise.promise();
 
-        if (Boolean.FALSE.equals(reminder.containsKey(Field.EVENTID_CAMEL))) {
-            reminder.put(Field.EVENTID_CAMEL, eventId);
-        }
+        // L'événement contrôlé est celui de l'adresse : celui du corps de la requête est toujours remplacé.
+        reminder.put(Field.EVENTID_CAMEL, eventId);
 
         //get reminders
         eventServiceMongo.getCalendarEventById(eventId)
