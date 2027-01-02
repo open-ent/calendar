@@ -13,7 +13,7 @@ overrides:
   pbkdf2: ^3.1.3
   loader-utils: ^1.4.2
   minimist: ^1.2.8
-  axios: 0.35.0
+  axios: 0.36.0
   brace-expansion@>=1.0.0 <1.1.18: ^1.1.18
   lodash@>=4.0.0 <4.18.1: ^4.18.1
   lodash.template@>=4.0.0 <4.18.0: ^4.18.0
@@ -30,8 +30,8 @@ importers:
         specifier: 3.5.0
         version: 3.5.0(typescript@4.9.5)
       axios:
-        specifier: 0.35.0
-        version: 0.35.0
+        specifier: 0.36.0
+        version: 0.36.0
       core-js:
         specifier: 2.6.12
         version: 2.6.12
@@ -40,7 +40,7 @@ importers:
         version: 4.8.17-dev.202607271230(lodash@4.18.1)
       entcore-toolkit:
         specifier: 1.0.1
-        version: 1.0.1(axios@0.35.0)(core-js@2.6.12)(lodash@4.18.1)(typescript@4.9.5)
+        version: 1.0.1(axios@0.36.0)(core-js@2.6.12)(lodash@4.18.1)(typescript@4.9.5)
       file-saver:
         specifier: 2.0.5
         version: 2.0.5
@@ -83,7 +83,7 @@ importers:
         version: 1.8.3
       axios-mock-adapter:
         specifier: 1.22.0
-        version: 1.22.0(axios@0.35.0)
+        version: 1.22.0(axios@0.36.0)
       entcore-css-lib:
         specifier: npm:ode-csslib@4.2.3
         version: ode-csslib@4.2.3
@@ -1034,10 +1034,10 @@ packages:
   axios-mock-adapter@1.22.0:
     resolution: {integrity: sha512-dmI0KbkyAhntUR05YY96qg2H6gg0XMl2+qTW0xmYg6Up+BFBAJYRLROMXRdDEL06/Wqwa0TJThAYvFtSFdRCZw==}
     peerDependencies:
-      axios: 0.35.0
+      axios: 0.36.0
 
-  axios@0.35.0:
-    resolution: {integrity: sha512-nIDzOGsDEAQZot5aP5ZZ6y/GRDv8woMaDJMab/VxlZIRw0OG6GPbkAMca55+AO1JgvRZquh5pp+RjzBDt0N2fQ==}
+  axios@0.36.0:
+    resolution: {integrity: sha512-CdC6KUc3hxtwTq2iYkZk8EDMXDbT6d5x99FlDajEmh32qHH877fBmRNjGzSs7wKMaIRCOhjYypV1HfRNFP319A==}
 
   babel-jest@26.6.3:
     resolution: {integrity: sha512-pl4Q+GAVOHwvjrck6jKjvmGhnO3jHX/xuB9d27f+EJZ/6k+6nMuPjorrYp7s++bKKdANwzElBWnLWaObvTnaZA==}
@@ -1697,14 +1697,14 @@ packages:
     resolution: {integrity: sha512-ZaAux1rigq1e2nQrztHn4h2ugvpzZxs64qneNah+8Mh/K0CRqJFJc+UoXnUsq+1yX+DmQFPPdVqboKAJ89e0Iw==}
     engines: {node: '>=4.3.0 <5.0.0 || >=5.10'}
 
-  entcore-generic-icons@https://codeload.github.com/edificeio/generic-icons/tar.gz/960f4af943706812f9ebae81a39b7f521bb2fc3b:
-    resolution: {tarball: https://codeload.github.com/edificeio/generic-icons/tar.gz/960f4af943706812f9ebae81a39b7f521bb2fc3b}
+  entcore-generic-icons@https://codeload.github.com/edificeio/generic-icons/tar.gz/2abd5acd02bf54bbbaccf2c84bf9671c0132e60a:
+    resolution: {tarball: https://codeload.github.com/edificeio/generic-icons/tar.gz/2abd5acd02bf54bbbaccf2c84bf9671c0132e60a}
     version: 1.5.1
 
   entcore-toolkit@1.0.1:
     resolution: {integrity: sha512-pCFNPmfSvkmUgF+jzIl8t9c2kIjRXAdmkvk48/IxQBTdumxPl3ONR6DVHXDY1z9eNxjoE9mr4fPTLCotrhTNZA==}
     peerDependencies:
-      axios: 0.35.0
+      axios: 0.36.0
       core-js: 2.4.1
       lodash: ^4.18.1
       typescript: 2.1.1
@@ -1968,8 +1968,8 @@ packages:
   flush-write-stream@1.1.1:
     resolution: {integrity: sha512-3Z4XhFZ3992uIq0XOqb9AreonueSYphE6oYbpt5+3u06JWklbsPkNv3ZKkP9Bz/r+1MWCaMoSQ28P85+1Yc77w==}
 
-  follow-redirects@1.15.11:
-    resolution: {integrity: sha512-deG2P0JfjrTxl50XGCDyfI97ZGVCxIpfKYmfyrQ54n5FO/0gfIES8C/Psl6kWVDolizcaaxZJnTS0QSMxvnsBQ==}
+  follow-redirects@1.16.3:
+    resolution: {integrity: sha512-toOSoqN6d51Wjf1aOFJYcoVv1aND9rj/CwjLU0Vz40oDuSpWDayCeKe4JpL5NL0WdFvoOOCI3BRo69HahjbR1A==}
     engines: {node: '>=4.0'}
     peerDependencies:
       debug: '*'
@@ -2236,10 +2236,6 @@ packages:
 
   hash.js@1.1.7:
     resolution: {integrity: sha512-taOaskGt4z4SOANNseOviYDvjEJinIkRgmp7LbKP2YTTmVxWBl87s/uzK9r+44BclBSp2X7K1hqeNfz9JbBeXA==}
-
-  hasown@2.0.2:
-    resolution: {integrity: sha512-0hJU9SCPvmMzIBdZFqNPXWa6dqh7WdH0cII9y+CyS8rG3nL48Bclra9HmKhVVUHyPWNH5Y7xDwAB7bfgSjkUMQ==}
-    engines: {node: '>= 0.4'}
 
   hasown@2.0.4:
     resolution: {integrity: sha512-T2UbfbBEF32wiepXIsMlTW9+dDYC6wMh/t/vYA4tuOMKqWz/n3vr1NFSxQiyP+zk2mXsoMA/i/7qV6LKut1t1A==}
@@ -3530,9 +3526,6 @@ packages:
   prompts@2.4.2:
     resolution: {integrity: sha512-NxNv/kLguCA7p3jE8oL2aEBsrJWgAakBpgmgK6lpPWV+WuOmY6r2/zbAVnP+T8bQlA0nzHXSJSJW0Hq7ylaD2Q==}
     engines: {node: '>= 6'}
-
-  proxy-from-env@1.1.0:
-    resolution: {integrity: sha512-D+zkORCbA9f1tdWRK0RaCR3GPv50cMxcrz4X8k5LTSUD1Dkw47mKJEZQNunItRTkWwgtaUSo1RVFRIG9ZXiFYg==}
 
   prr@1.0.1:
     resolution: {integrity: sha512-yPw4Sng1gWghHQWj0B3ZggWUm4qVbPwPFcRG8KyxiU7J2OHFSoEHKS+EZ3fv5l1t9CyCiop6l/ZYeWbrgoQejw==}
@@ -5581,17 +5574,16 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  axios-mock-adapter@1.22.0(axios@0.35.0):
+  axios-mock-adapter@1.22.0(axios@0.36.0):
     dependencies:
-      axios: 0.35.0
+      axios: 0.36.0
       fast-deep-equal: 3.1.3
       is-buffer: 2.0.5
 
-  axios@0.35.0:
+  axios@0.36.0:
     dependencies:
-      follow-redirects: 1.15.11
+      follow-redirects: 1.16.3
       form-data: 4.0.6
-      proxy-from-env: 1.1.0
     transitivePeerDependencies:
       - debug
 
@@ -6490,19 +6482,19 @@ snapshots:
       object-assign: 4.1.1
       tapable: 0.2.9
 
-  entcore-generic-icons@https://codeload.github.com/edificeio/generic-icons/tar.gz/960f4af943706812f9ebae81a39b7f521bb2fc3b: {}
+  entcore-generic-icons@https://codeload.github.com/edificeio/generic-icons/tar.gz/2abd5acd02bf54bbbaccf2c84bf9671c0132e60a: {}
 
-  entcore-toolkit@1.0.1(axios@0.35.0)(core-js@2.6.12)(lodash@4.18.1)(typescript@2.4.1):
+  entcore-toolkit@1.0.1(axios@0.36.0)(core-js@2.6.12)(lodash@4.18.1)(typescript@2.4.1):
     dependencies:
-      axios: 0.35.0
+      axios: 0.36.0
       core-js: 2.6.12
       lodash: 4.18.1
       merge2: 1.4.1
       typescript: 2.4.1
 
-  entcore-toolkit@1.0.1(axios@0.35.0)(core-js@2.6.12)(lodash@4.18.1)(typescript@4.9.5):
+  entcore-toolkit@1.0.1(axios@0.36.0)(core-js@2.6.12)(lodash@4.18.1)(typescript@4.9.5):
     dependencies:
-      axios: 0.35.0
+      axios: 0.36.0
       core-js: 2.6.12
       lodash: 4.18.1
       merge2: 1.4.1
@@ -6514,11 +6506,11 @@ snapshots:
       angular-route: 1.8.3
       angular-sanitize: 1.8.3
       awesome-typescript-loader: 3.5.0(typescript@2.4.1)
-      axios: 0.35.0
+      axios: 0.36.0
       conventional-changelog: 3.0.6
       conventional-changelog-cli: 2.0.12
       core-js: 2.6.12
-      entcore-toolkit: 1.0.1(axios@0.35.0)(core-js@2.6.12)(lodash@4.18.1)(typescript@2.4.1)
+      entcore-toolkit: 1.0.1(axios@0.36.0)(core-js@2.6.12)(lodash@4.18.1)(typescript@2.4.1)
       gulp: 4.0.2
       gulp-rename: 2.1.0
       gulp-watch: 5.0.1
@@ -6951,7 +6943,7 @@ snapshots:
       inherits: 2.0.4
       readable-stream: 2.3.8
 
-  follow-redirects@1.15.11: {}
+  follow-redirects@1.16.3: {}
 
   for-each@0.3.5:
     dependencies:
@@ -6972,7 +6964,7 @@ snapshots:
       asynckit: 0.4.0
       combined-stream: 1.0.8
       es-set-tostringtag: 2.1.0
-      hasown: 2.0.2
+      hasown: 2.0.4
       mime-types: 2.1.35
 
   form-data@4.0.6:
@@ -7302,10 +7294,6 @@ snapshots:
       inherits: 2.0.4
       minimalistic-assert: 1.0.1
 
-  hasown@2.0.2:
-    dependencies:
-      function-bind: 1.1.2
-
   hasown@2.0.4:
     dependencies:
       function-bind: 1.1.2
@@ -7406,7 +7394,7 @@ snapshots:
 
   is-accessor-descriptor@1.0.1:
     dependencies:
-      hasown: 2.0.2
+      hasown: 2.0.4
 
   is-arrayish@0.2.1: {}
 
@@ -7435,11 +7423,11 @@ snapshots:
 
   is-core-module@2.16.1:
     dependencies:
-      hasown: 2.0.2
+      hasown: 2.0.4
 
   is-data-descriptor@1.0.1:
     dependencies:
-      hasown: 2.0.2
+      hasown: 2.0.4
 
   is-descriptor@0.1.7:
     dependencies:
@@ -8707,7 +8695,7 @@ snapshots:
 
   ode-csslib@4.2.3:
     dependencies:
-      entcore-generic-icons: https://codeload.github.com/edificeio/generic-icons/tar.gz/960f4af943706812f9ebae81a39b7f521bb2fc3b
+      entcore-generic-icons: https://codeload.github.com/edificeio/generic-icons/tar.gz/2abd5acd02bf54bbbaccf2c84bf9671c0132e60a
 
   once@1.4.0:
     dependencies:
@@ -8934,8 +8922,6 @@ snapshots:
     dependencies:
       kleur: 3.0.3
       sisteransi: 1.0.5
-
-  proxy-from-env@1.1.0: {}
 
   prr@1.0.1: {}
 
